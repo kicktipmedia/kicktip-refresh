@@ -6,7 +6,7 @@
 #   --no-deploy    build + all checks, no Cloudflare calls except the read-only guard GET (dry run)
 #   --force        run even if results did not change
 # exit: 0 ok/skip, 10 locked, 11 FREEZE, 12 state/base bad, 13 ESPN pull, 14 models, 15 build, 16 apply_data, 17 checks,
-#       18 preview, 20 guard, 21 prod deploy, 22 pages.dev byte-compare mismatch (FREEZE; edge lag records the base, rollback = state.rollback_id)
+#       18 preview (byte-compare retries mismatched files; static-asset 5xx only = warn, tools/preview_cmp.py), 20 guard, 21 prod deploy, 22 pages.dev byte-compare mismatch (FREEZE; edge lag records the base, rollback = state.rollback_id)
 set -uo pipefail
 R=${KT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}; TOOLS=$R/tools; NODEPLOY=0; FORCE=0; PREVONLY=0
 for a in "$@"; do case $a in --no-deploy) NODEPLOY=1;; --force) FORCE=1;; --preview-only) PREVONLY=1;; *) echo "unknown arg $a"; exit 2;; esac; done
@@ -90,7 +90,15 @@ export CLOUDFLARE_ACCOUNT_ID=$ACCT
 # 5. preview
 cd ${KT_WRANGLER_DIR:-$R/wr} && timeout 900 $WR pages deploy $RD/deploy --project-name $PROJ --branch $PBRANCH --commit-dirty=true > $RD/preview.log 2>&1 || fail 18 "preview deploy: $(tail -n 3 $RD/preview.log)"
 PURL=$(grep -o 'https://[0-9a-f]\{8\}\.kicktip\.pages\.dev' $RD/preview.log | head -n 1); [ -n "$PURL" ] || fail 18 "no preview URL"
-python3 $TOOLS/bytecmp.py $RD/deploy $PURL > $RD/bytecmp-preview.txt || fail 18 "preview byte-compare: $(head -n 3 $RD/bytecmp-preview.txt)"
+# preview_cmp.py retries only the files that mismatch (up to 4 rounds, 10-20s apart). exit 3 = the only leftovers are static assets
+# (icon/image/manifest/robots.txt) still answering HTTP 5xx: warn and go on, the Production live byte-compare after deploy still guards.
+# Any 200 content mismatch, any 4xx/timeout, or any data/HTML/JS/CSS miss is exit 1 -> fail 18 exactly as before.
+PRC=0; python3 $TOOLS/preview_cmp.py $RD/deploy $PURL > $RD/bytecmp-preview.txt || PRC=$?
+case $PRC in
+  0) ;;
+  3) say "WARN preview byte-compare: only static-asset 5xx left, continuing to Production: $(grep '^WARN' $RD/bytecmp-preview.txt | sed 's/^WARN preview static asset //; s/ still HTTP.*//' | tr '\n' ' ')";;
+  *) fail 18 "preview byte-compare: $(head -n 3 $RD/bytecmp-preview.txt)";;
+esac
 python3 $TOOLS/crops.py $PURL $RD/crops-preview > $RD/crops-preview.txt 2>&1 || fail 18 "preview crops"
 grep -q "errs \[\]" $RD/crops-preview.txt || fail 18 "preview page errors: $(head -n 2 $RD/crops-preview.txt)"
 [ $PREVONLY = 1 ] && { say "preview only: $PURL"; echo "{\"run\":\"$RUN\",\"exit\":0,\"preview\":\"$PURL\",\"sha\":\"$NEW_SHA\",\"as_of\":\"$ASOF\"}" > $RD/result.json; exit 0; }

@@ -1,110 +1,14 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1795908573,
+ "pulled_epoch": 1795922818,
  "lines": [
-  {
-   "id": "401860929",
-   "home": "Washington State Cougars",
-   "away": "San Diego State Aztecs",
-   "kickoff": "2026-11-28T23:30Z",
-   "s": -3.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401856765",
-   "home": "Vanderbilt Commodores",
-   "away": "Tennessee Volunteers",
-   "kickoff": "2026-11-29T00:00Z",
-   "s": 13.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401858538",
-   "home": "Indiana Hoosiers",
-   "away": "Purdue Boilermakers",
-   "kickoff": "2026-11-29T00:00Z",
-   "s": -23.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401856757",
-   "home": "Alabama Crimson Tide",
-   "away": "Auburn Tigers",
-   "kickoff": "2026-11-29T00:30Z",
-   "s": -13.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401858541",
-   "home": "Oregon Ducks",
-   "away": "Washington Huskies",
-   "kickoff": "2026-11-29T00:30Z",
-   "s": -13.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401858315",
-   "home": "California Golden Bears",
-   "away": "Pittsburgh Panthers",
-   "kickoff": "2026-11-29T00:30Z",
-   "s": 9.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401856873",
-   "home": "Arizona Wildcats",
-   "away": "Arizona State Sun Devils",
-   "kickoff": "2026-11-29T02:00Z",
-   "s": -9.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401864548",
-   "home": "UNLV Rebels",
-   "away": "Nevada Wolf Pack",
-   "kickoff": "2026-11-29T02:00Z",
-   "s": -4.0,
-   "t": 1795908573
-  },
-  {
-   "id": "401856874",
-   "home": "Houston Cougars",
-   "away": "Baylor Bears",
-   "kickoff": "2026-11-29T02:30Z",
-   "s": -3.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401860928",
-   "home": "Utah State Aggies",
-   "away": "Texas State Bobcats",
-   "kickoff": "2026-11-29T02:30Z",
-   "s": 7.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401860927",
-   "home": "Fresno State Bulldogs",
-   "away": "Oregon State Beavers",
-   "kickoff": "2026-11-29T03:00Z",
-   "s": -1.5,
-   "t": 1795908573
-  },
-  {
-   "id": "401864547",
-   "home": "Hawai'i Rainbow Warriors",
-   "away": "Sacramento State Hornets",
-   "kickoff": "2026-11-29T04:00Z",
-   "s": -13.5,
-   "t": 1795908573
-  },
   {
    "id": "401869535",
    "home": "Liberty Flames",
    "away": "Jacksonville State Gamecocks",
    "kickoff": "2026-12-05T00:00Z",
-   "s": -12.5,
-   "t": 1795908580
+   "s": -13.5,
+   "t": 1795922825
   },
   {
    "id": "401869546",
@@ -112,7 +16,7 @@
    "away": "Louisiana Tech Bulldogs",
    "kickoff": "2026-12-05T00:00Z",
    "s": -3.5,
-   "t": 1795908580
+   "t": 1795922825
   },
   {
    "id": "401869533",
@@ -120,23 +24,23 @@
    "away": "Texas Tech Red Raiders",
    "kickoff": "2026-12-05T01:00Z",
    "s": -2.5,
-   "t": 1795908580
+   "t": 1795922825
   },
   {
    "id": "401869542",
    "home": "Boise State Broncos",
    "away": "San Diego State Aztecs",
    "kickoff": "2026-12-05T01:00Z",
-   "s": -15.5,
-   "t": 1795908580
+   "s": -14.5,
+   "t": 1795922825
   },
   {
    "id": "401858318",
    "home": "Miami Hurricanes",
    "away": "Wake Forest Demon Deacons",
    "kickoff": "2026-12-05T17:00Z",
-   "s": -2.5,
-   "t": 1795908581
+   "s": -3.0,
+   "t": 1795922826
   },
   {
    "id": "401869536",
@@ -144,7 +48,15 @@
    "away": "Toledo Rockets",
    "kickoff": "2026-12-05T17:00Z",
    "s": 7.0,
-   "t": 1795908581
+   "t": 1795922826
+  },
+  {
+   "id": "401869532",
+   "home": "UTSA Roadrunners",
+   "away": "North Texas Mean Green",
+   "kickoff": "2026-12-06T01:00Z",
+   "s": -7.5,
+   "t": 1795922826
   }
  ]
 }

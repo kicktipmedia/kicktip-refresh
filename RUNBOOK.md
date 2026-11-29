@@ -27,7 +27,7 @@ Steps and exit codes (the script exit; the GitHub job is green or red from the t
 1. `refresh.py` (ESPN, about 3 s). Any ESPN error gives **13**. Then `results_fp.py` compares finals, scores, kickoffs and postponements with `state.results_fp`. **If they are unchanged: exit 0, skipped, nothing deployed.**
 2. `run_all.py --no-refresh --whatif --whatif-all`. It uses 8 threads when load < 2, otherwise 1 thread under nice. About 6 min idle and 15 min contended. Then `build.py`. Failure gives **14** or **15**. The new pipeline site is snapshotted to `pipeline/<as_of>/site`.
 3. `apply_data.py` onto the live zip gives **16** on any problem:
-   - 3-way merge of live + (S0→S1). Any conflict is a hard stop.
+   - 3-way merge of live + (S0→S1). Any conflict is a hard stop. On conference pages, when the last remaining conference games go final, S1 omits the Remaining conference games card (`build.py` `rem_html`). `merge3.py` drops that card and takes S1's Recent results card (run 46225015066, Nov 28 2026). Test: `python3 tree/tests/confmerge_sec_1128_test.py` and `python3 tree/tests/confmerge_test.py`.
    - Regenerates every data-derived file: tile-data, conf-bids, conf-outcome, team-stats, history, resume, ccg-games, needs-by-record, path-by-stage, trend, ccg-alive, ccg-paths and the per-conference split, and cfp-rankings.
    - Replaces every stamp form. Both the dated sentence and `kt-asof data-asof="YYYY-MM-DD HH:MM"` are handled.
    - Allow-list: only HTML, `data/`, or `?v=`-token-only files may change. `_worker.js` must be identical, and no files are added.

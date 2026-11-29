@@ -33,6 +33,22 @@ def rg_remcard(t):  # team page Remaining games card (the <div class="card"> tha
         d+=1 if m.group(0)!='</div>' else -1
         if d==0: return (i,i+m.end())
     return None
+REM_CARD=re.compile(r'<div class="card">\s*<h2>Remaining(?: conference)? games</h2>')
+RECENT_CARD=re.compile(r'<div class="card">\s*<h2>Recent results</h2>')
+def rg_card(t, cre):
+    m=cre.search(t)
+    if not m: return None
+    i=m.start(); d=0
+    for x in re.finditer(r'<div\b|</div>',t[i:]):
+        d+=1 if x.group(0)!='</div>' else -1
+        if d==0: return (i,i+x.end())
+    return None
+def rg_remconf(t):
+    """Conference-page Remaining (conference) games card. S1 omits it when rem is empty."""
+    return rg_card(t, REM_CARD)
+def rg_recent_card(t):
+    """Whole Recent results card (table + 'Showing the latest 20 of N' note)."""
+    return rg_card(t, RECENT_CARD)
 def rem_exhausted(card):
     """True when S1 replaced the card with the no-games-remain sentinel (last remaining game went final)."""
     return REM_EMPTY in card and '<article' not in card and '<div class="gcl"' not in card
@@ -164,11 +180,30 @@ for f in changed:
     REG=[]
     if CONF_RE.match(f):
         lt,at,bt=pre(l,0).decode('utf-8'),pre(a,0).decode('utf-8'),pre(b,1).decode('utf-8')
-        for k,fn in enumerate((rg_tbody,rg_gcl)):
+        # When the last remaining conference games go final, S1 omits the whole
+        # Remaining conference games card (build.py: rem_html = "" if not rem).
+        # Live has presentation leftovers in that card (the ionly disclaimer was
+        # removed; LINE_NOTE apostrophe), so the gcl resolver cannot run (S1 has
+        # no .gcl) and git merge-file conflicts on the deletion (run 46225015066,
+        # apply_data exit 16, conference/sec/index.html rc=2). Sound: S1 has no
+        # remaining conference games, so dropping the card cannot drop a predictor.
+        rl,ra,rb=rg_remconf(lt),rg_remconf(at),rg_remconf(bt)
+        if rl and ra and not rb:
+            mk='<!--KTRREMC-->'; REG.append((mk,''))
+            lt=lt[:rl[0]]+mk+lt[rl[1]:]; at=at[:ra[0]]+mk+at[ra[1]:]
+            ins=RECENT_CARD.search(bt)
+            if ins: bt=bt[:ins.start()]+mk+bt[ins.start():]
+            else:
+                j=bt.rfind('</table>')
+                bt=(bt[:j+8]+mk+bt[j+8:]) if j>=0 else bt+mk
+        for k,fn in enumerate((rg_tbody,rg_gcl,rg_recent_card)):
             rl,ra,rb=fn(lt),fn(at),fn(bt)
             if not (rl and ra and rb): continue
-            if k==0 and any(x[x.find('<table'):x.find('</table>')].count('<tbody')!=1 for x in (lt,at,bt)): rep.setdefault('resolver_skipped',[]).append(f+' r0 multiple/no tbody'); continue
-            if TOK.sub('?v=X',lt[rl[0]:rl[1]])!=TOK.sub('?v=X',at[ra[0]:ra[1]]): rep.setdefault('resolver_skipped',[]).append(f+' r%d live-edited'%k); continue
+            if fn is rg_tbody and any(x[x.find('<table'):x.find('</table>')].count('<tbody')!=1 for x in (lt,at,bt)):
+                rep.setdefault('resolver_skipped',[]).append(f+' r0 multiple/no tbody'); continue
+            if TOK.sub('?v=X',lt[rl[0]:rl[1]])!=TOK.sub('?v=X',at[ra[0]:ra[1]]):
+                tag={rg_tbody:'r0',rg_gcl:'r1',rg_recent_card:'r2'}[fn]
+                rep.setdefault('resolver_skipped',[]).append(f+' %s live-edited'%tag); continue
             mk='<!--KTR%d-->'%k; REG.append((mk,TOK.sub('?v=X',bt[rb[0]:rb[1]])))
             lt=lt[:rl[0]]+mk+lt[rl[1]:]; at=at[:ra[0]]+mk+at[ra[1]:]; bt=bt[:rb[0]]+mk+bt[rb[1]:]
         if REG:

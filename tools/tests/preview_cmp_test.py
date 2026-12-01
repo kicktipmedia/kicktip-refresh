@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Offline test for tools/preview_cmp.py and its glue in tools/auto_refresh.sh (local stub HTTP server, no Cloudflare, no GitHub).
 Run: python3 tools/tests/preview_cmp_test.py   (exit 0 = all pass)
-Rules under test (spec for the Nov 28 2026 preview-500 fix):
+Rules under test (spec for the Nov 28 2026 preview-500 fix, plus the Dec 1 2026 fast-fail):
   retry only mismatched files; leftover static-asset 5xx only -> exit 3 + WARN (continue to Production);
-  any 200 content mismatch (html/json/js/css or static), any 4xx, any 5xx on a data/HTML file, a connection error -> exit 1 (fail 18)."""
-import os, sys, subprocess, tempfile, threading, http.server, collections, shutil, re
+  any 200 content mismatch (html/json/js/css or static), any 4xx, any 5xx on a data/HTML file, a connection error -> exit 1 (fail 18);
+  more than KT_PREVIEW_FASTFAIL (default 5) mismatches in round 1 -> exit 1 immediately, no retry sleeps; at or below the threshold, retries as before."""
+import os, sys, subprocess, tempfile, threading, http.server, collections, shutil, re, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 CMP = os.path.join(ROOT, 'tools', 'preview_cmp.py')
@@ -39,9 +40,11 @@ class H(http.server.BaseHTTPRequestHandler):
 def serve():
     s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 
-def run(behavior, tries='4'):
+def run(behavior, tries='4', sleeps='0.2', extra_env=None):
     H.behavior = behavior; H.hits = collections.Counter()
-    env = dict(os.environ, KT_PREVIEW_TRIES=tries, KT_PREVIEW_SLEEPS='0.2', KT_PREVIEW_INNER_SLEEP='0.05')
+    env = dict(os.environ, KT_PREVIEW_TRIES=tries, KT_PREVIEW_SLEEPS=sleeps, KT_PREVIEW_INNER_SLEEP='0.05')
+    if extra_env:
+        env.update(extra_env)
     p = subprocess.run([sys.executable, CMP, SITE, 'http://127.0.0.1:%d' % srv.server_address[1]], capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr
 
@@ -100,6 +103,38 @@ try:
     chk('L connection refused -> 1', p.returncode == 1, p.stdout + p.stderr)
     # M: tries=1 means no retry (a 5xx that would recover is a leftover; static -> 3)
     rc, out = run({'/favicon.ico': lambda n: (500, b'e') if n <= 3 else (200, S('favicon.ico'))}, tries='1'); chk('M tries=1: no retry rounds', 'retry' not in out and rc == 3, out)
+
+    # N/O/P: fast-fail when round 1 exceeds KT_PREVIEW_FASTFAIL (default 5). At or below, retries as before.
+    # Six comparable files that can all be forced bad. Default sleeps are 10,15,20: if N retried, elapsed would be >= 10s.
+    OVER = {
+        '/': lambda n: (500, b'e'),
+        '/team/byu': lambda n: (500, b'e'),
+        '/data/scores.json': lambda n: (500, b'e'),
+        '/app.js': lambda n: (500, b'e'),
+        '/app.css': lambda n: (500, b'e'),
+        '/favicon.ico': lambda n: (500, b'e'),
+    }
+    AT = {k: OVER[k] for k in ('/', '/team/byu', '/data/scores.json', '/app.js', '/app.css')}  # exactly 5
+    env_clean = dict(os.environ, KT_PREVIEW_TRIES='4', KT_PREVIEW_INNER_SLEEP='0.05')
+    env_clean.pop('KT_PREVIEW_SLEEPS', None)
+    env_clean.pop('KT_PREVIEW_FASTFAIL', None)
+    H.behavior = OVER; H.hits = collections.Counter()
+    t0 = time.monotonic()
+    p = subprocess.run([sys.executable, CMP, SITE, 'http://127.0.0.1:%d' % srv.server_address[1]], capture_output=True, text=True, env=env_clean)
+    elapsed = time.monotonic() - t0
+    out = p.stdout + p.stderr
+    chk('N over default threshold (6>5) in round 1 -> 1, no retry, fast-fail line',
+        p.returncode == 1 and 'retry' not in out and 'fast-fail' in out and 'threshold 5' in out and '6 file(s)' in out, out)
+    chk('N no retry sleeps (elapsed under 3s; default inter-round sleep is 10s)', elapsed < 3, 'elapsed=%.3fs out=%s' % (elapsed, out))
+
+    rc, out = run(AT)
+    chk('O exactly at default threshold (5) still retries', 'retry 1/3' in out, out)
+    chk('O at threshold is not a fast-fail', 'fast-fail' not in out and rc == 1, out)
+
+    rc, out = run({k: OVER[k] for k in ('/', '/team/byu', '/data/scores.json')}, extra_env={'KT_PREVIEW_FASTFAIL': '2'})
+    chk('P override FASTFAIL=2: 3 files in round 1 -> 1, no retry', rc == 1 and 'fast-fail' in out and 'threshold 2' in out and 'retry' not in out, out)
+    rc, out = run({k: OVER[k] for k in ('/', '/team/byu')}, extra_env={'KT_PREVIEW_FASTFAIL': '2'})
+    chk('P override FASTFAIL=2: 2 files still retries', 'retry 1/3' in out and 'fast-fail' not in out, out)
 
     # glue: the exact case-block from auto_refresh.sh, with stub say/fail, mapped to the real exit codes
     sh = open(os.path.join(ROOT, 'tools', 'auto_refresh.sh')).read()

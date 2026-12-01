@@ -90,8 +90,10 @@ export CLOUDFLARE_ACCOUNT_ID=$ACCT
 # 5. preview
 cd ${KT_WRANGLER_DIR:-$R/wr} && timeout 900 $WR pages deploy $RD/deploy --project-name $PROJ --branch $PBRANCH --commit-dirty=true > $RD/preview.log 2>&1 || fail 18 "preview deploy: $(tail -n 3 $RD/preview.log)"
 PURL=$(grep -o 'https://[0-9a-f]\{8\}\.kicktip\.pages\.dev' $RD/preview.log | head -n 1); [ -n "$PURL" ] || fail 18 "no preview URL"
-# preview_cmp.py retries only the files that mismatch (up to 4 rounds, 10-20s apart). exit 3 = the only leftovers are static assets
-# (icon/image/manifest/robots.txt) still answering HTTP 5xx: warn and go on, the Production live byte-compare after deploy still guards.
+# preview_cmp.py retries only the files that mismatch (up to 4 rounds, 10-20s apart), unless round 1 has more than
+# KT_PREVIEW_FASTFAIL mismatches (default 5): then it skips retries and exits 1 (a preview outage -> fail 18).
+# exit 3 = the only leftovers are static assets (icon/image/manifest/robots.txt) still answering HTTP 5xx: warn and go on,
+# the Production live byte-compare after deploy still guards.
 # Any 200 content mismatch, any 4xx/timeout, or any data/HTML/JS/CSS miss is exit 1 -> fail 18 exactly as before.
 PRC=0; python3 $TOOLS/preview_cmp.py $RD/deploy $PURL > $RD/bytecmp-preview.txt || PRC=$?
 case $PRC in

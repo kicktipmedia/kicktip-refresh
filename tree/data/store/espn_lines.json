@@ -1,6 +1,6 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796038003,
+ "pulled_epoch": 1796089680,
  "lines": [
   {
    "id": "401869535",
@@ -8,15 +8,15 @@
    "away": "Jacksonville State Gamecocks",
    "kickoff": "2026-12-04T23:00Z",
    "s": -13.5,
-   "t": 1796038008
+   "t": 1796089684
   },
   {
    "id": "401869546",
    "home": "Georgia Southern Eagles",
    "away": "Louisiana Tech Bulldogs",
    "kickoff": "2026-12-05T00:00Z",
-   "s": -3.0,
-   "t": 1796038008
+   "s": -2.5,
+   "t": 1796089684
   },
   {
    "id": "401869533",
@@ -24,7 +24,7 @@
    "away": "Texas Tech Red Raiders",
    "kickoff": "2026-12-05T01:00Z",
    "s": -2.5,
-   "t": 1796038008
+   "t": 1796089684
   },
   {
    "id": "401869542",
@@ -32,7 +32,7 @@
    "away": "San Diego State Aztecs",
    "kickoff": "2026-12-05T01:00Z",
    "s": -16.5,
-   "t": 1796038008
+   "t": 1796089684
   },
   {
    "id": "401874049",
@@ -40,15 +40,15 @@
    "away": "North Dakota State Bison",
    "kickoff": "2026-12-05T02:00Z",
    "s": -7.0,
-   "t": 1796038008
+   "t": 1796089684
   },
   {
    "id": "401858318",
    "home": "Miami Hurricanes",
    "away": "Wake Forest Demon Deacons",
    "kickoff": "2026-12-05T17:00Z",
-   "s": -3.0,
-   "t": 1796038009
+   "s": -3.5,
+   "t": 1796089685
   },
   {
    "id": "401869536",
@@ -56,7 +56,7 @@
    "away": "Toledo Rockets",
    "kickoff": "2026-12-05T17:00Z",
    "s": 7.5,
-   "t": 1796038009
+   "t": 1796089685
   },
   {
    "id": "401869545",
@@ -64,15 +64,15 @@
    "away": "Texas Longhorns",
    "kickoff": "2026-12-05T21:00Z",
    "s": -9.5,
-   "t": 1796038009
+   "t": 1796089685
   },
   {
    "id": "401869534",
    "home": "UCLA Bruins",
    "away": "Indiana Hoosiers",
    "kickoff": "2026-12-06T01:00Z",
-   "s": 13.5,
-   "t": 1796038009
+   "s": 14.0,
+   "t": 1796089685
   },
   {
    "id": "401869532",
@@ -80,7 +80,7 @@
    "away": "North Texas Mean Green",
    "kickoff": "2026-12-06T01:00Z",
    "s": -7.5,
-   "t": 1796038009
+   "t": 1796089685
   },
   {
    "id": "401862844",
@@ -88,7 +88,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796038017
+   "t": 1796089694
   }
  ]
 }

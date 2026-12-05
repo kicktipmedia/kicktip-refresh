@@ -1,22 +1,14 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796497868,
+ "pulled_epoch": 1796511246,
  "lines": [
-  {
-   "id": "401869545",
-   "home": "Georgia Bulldogs",
-   "away": "Texas Longhorns",
-   "kickoff": "2026-12-05T21:00Z",
-   "s": -8.5,
-   "t": 1796497868
-  },
   {
    "id": "401869534",
    "home": "Indiana Hoosiers",
    "away": "UCLA Bruins",
    "kickoff": "2026-12-06T01:00Z",
    "s": -14.0,
-   "t": 1796497868
+   "t": 1796511246
   },
   {
    "id": "401869532",
@@ -24,7 +16,7 @@
    "away": "North Texas Mean Green",
    "kickoff": "2026-12-06T01:00Z",
    "s": -4.5,
-   "t": 1796497868
+   "t": 1796511246
   },
   {
    "id": "401862844",
@@ -32,7 +24,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796497877
+   "t": 1796511254
   }
  ]
 }

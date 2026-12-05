@@ -1,30 +1,14 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796488803,
+ "pulled_epoch": 1796497868,
  "lines": [
-  {
-   "id": "401858318",
-   "home": "Miami Hurricanes",
-   "away": "Wake Forest Demon Deacons",
-   "kickoff": "2026-12-05T17:00Z",
-   "s": -3.0,
-   "t": 1796488803
-  },
-  {
-   "id": "401869536",
-   "home": "Buffalo Bulls",
-   "away": "Toledo Rockets",
-   "kickoff": "2026-12-05T17:00Z",
-   "s": 7.5,
-   "t": 1796488803
-  },
   {
    "id": "401869545",
    "home": "Georgia Bulldogs",
    "away": "Texas Longhorns",
    "kickoff": "2026-12-05T21:00Z",
-   "s": -7.5,
-   "t": 1796488803
+   "s": -8.5,
+   "t": 1796497868
   },
   {
    "id": "401869534",
@@ -32,7 +16,7 @@
    "away": "UCLA Bruins",
    "kickoff": "2026-12-06T01:00Z",
    "s": -14.0,
-   "t": 1796488803
+   "t": 1796497868
   },
   {
    "id": "401869532",
@@ -40,7 +24,7 @@
    "away": "North Texas Mean Green",
    "kickoff": "2026-12-06T01:00Z",
    "s": -4.5,
-   "t": 1796488803
+   "t": 1796497868
   },
   {
    "id": "401862844",
@@ -48,7 +32,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796488811
+   "t": 1796497877
   }
  ]
 }

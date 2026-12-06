@@ -18,7 +18,8 @@ REPO = "kicktipmedia/kicktip-refresh"
 WORKFLOW = "refresh.yml"
 BRANCH = "main"
 # Secret (not here): GITHUB_TOKEN  -> wrangler secret put GITHUB_TOKEN
-# Optional secret: ALERT_WEBHOOK_URL -> off unless set
+# Fine-grained PAT: Contents R, Actions RW, Variables R, Commit statuses RW, Metadata R.
+# Full spec is in README.md. Optional secret: ALERT_WEBHOOK_URL -> off unless set
 
 [observability]
 enabled = true

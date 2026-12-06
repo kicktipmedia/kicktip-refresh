@@ -15,9 +15,10 @@ Saturday 9:00 AM through Sunday 1:10 AM MT. That is 33 ticks, from 9:07 AM to 1:
    `ref` is the `BRANCH` var and is always `main`.
 5. Watchdog: set commit status `kt-trigger/watchdog` on main's head.
    - `failure` when no `refresh` run has started in 45 min, counted from the later of the last run start and the window opening.
-   - `failure` right away on a rejected token, or a 401/403/404/422 dispatch.
+   - `failure` right away on a rejected token, or a 401/403/404/422 dispatch that is not a rate limit.
    - `success` otherwise.
-   - A one-off 5xx is logged only. If it persists, the 45-minute rule catches it.
+   - A 5xx on dispatch is retried once in the same tick. If both attempts fail, it is logged only. If it persists, the 45-minute rule catches it.
+   - A 403/429 with `x-ratelimit-remaining: 0` or a "rate limit" message is logged as rate-limited, not as a token rejection, and does not post a failure status or fire the webhook.
 
 The Worker never touches FREEZE, Cloudflare Pages, or the site, and it cannot block a deploy. The workflow's own FREEZE, guard and email rules
 apply unchanged to the runs it starts.
@@ -25,8 +26,9 @@ apply unchanged to the runs it starts.
 ## Alert design
 - **Channel:** a GitHub commit status. GitHub does not email for commit statuses, so a blip never emails Jared.
   It is not a required check, so it blocks nothing. Real refresh failures still email through the workflow, as today.
+- **A missing `kt-trigger/watchdog` status on main's head counts as bad, not as OK.** The status only posts when a tick reaches the end. If the `KT_SCHEDULE` read, the runs list, or the network fails (other than a 401/403 token rejection), no status is posted. Main's head also moves on every `live:` commit, so an old success does not carry over. Treat "no status" the same as a failure.
 - **Check it:** `GH_CONFIG_DIR=/workspace/kicktip-refresh/.gh gh api repos/kicktipmedia/kicktip-refresh/commits/main/status --jq '.statuses[]|select(.context=="kt-trigger/watchdog")'`
-  Site Ops can read this from the existing staleness routine on Saturdays.
+  Site Ops can read this from the existing staleness routine on Saturdays. A missing result is bad.
 - **Optional push alert:** set secret `ALERT_WEBHOOK_URL` to a Discord or Slack incoming webhook. It is off unless set.
 - **Logs:** Cloudflare dashboard → Workers → kicktip-refresh-trigger → Logs. Each tick logs one JSON line.
 
@@ -34,6 +36,7 @@ apply unchanged to the runs it starts.
 One fine-grained GitHub personal access token, stored only as the Worker secret `GITHUB_TOKEN`:
 - Resource owner `kicktipmedia`. Repository access: only `kicktipmedia/kicktip-refresh`.
 - Repository permissions:
+  - Contents: Read-only (`setStatus` calls `GET /repos/.../git/ref/heads/main` to resolve main's head sha; GitHub maps that endpoint to Contents: read. Without it the ref lookup 404s and the watchdog status is silently skipped).
   - Actions: Read and write (list runs, workflow_dispatch).
   - Variables: Read-only (KT_SCHEDULE).
   - Commit statuses: Read and write (watchdog).
@@ -42,8 +45,12 @@ One fine-grained GitHub personal access token, stored only as the Worker secret 
 
 ## Test (no network, no deploy)
 ```
-cd worker-trigger && npm test        # node --test, 19 tests: window, DST, skip, watchdog, dispatch body
+cd worker-trigger && npm test        # node --test: window, DST, skip, watchdog, dispatch body, rate-limit 403, 5xx retry, garbage KT_SCHEDULE, User-Agent
 ```
+
+## Known limits (left as-is)
+- The run list is one page (`per_page=20`, no pagination). An active run beyond the newest 20 would be missed. That is practically unreachable: the list is newest-first, and concurrency serialises the `refresh` group.
+- On a DST fall-back Sunday there is one extra tick during the repeated 1:07 AM MT hour. Skip logic covers it. `windowStartMs` is 60 min late inside that repeated hour, which only delays a "no run since window opened" alert, and only for that hour.
 
 ## Deploy (only after KT QA 2 PASS and MSM QA final PASS on the merged sha)
 ```

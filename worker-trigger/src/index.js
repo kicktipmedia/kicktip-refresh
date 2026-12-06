@@ -6,7 +6,7 @@
 //   1. outside the MT window -> do nothing
 //   2. read repo variable KT_SCHEDULE; not 'on' -> do nothing (same pause switch as the scheduled runs)
 //   3. list recent refresh runs; any queued/in_progress -> skip (same as tick.sh)
-//   4. otherwise POST workflow_dispatch on main, deploy_target=production
+//   4. otherwise POST workflow_dispatch on main, deploy_target=production (one 5xx retry in the same tick)
 //   5. watchdog: commit status `kt-trigger/watchdog` on main's head (failure if no run started in 45 min)
 // It never touches FREEZE, the site, or Cloudflare Pages. It only asks GitHub to run the workflow.
 
@@ -14,7 +14,7 @@ import { decide } from "./logic.js";
 
 const API = "https://api.github.com";
 
-function gh(env, path, init = {}) {
+export function gh(env, path, init = {}) {
   return fetch(`${API}${path}`, {
     ...init,
     headers: {
@@ -25,6 +25,16 @@ function gh(env, path, init = {}) {
       ...(init.body ? { "Content-Type": "application/json" } : {}),
     },
   });
+}
+
+/** True when a 403/429 is a GitHub rate limit, not a token or permission rejection. */
+export async function isRateLimited(res) {
+  if (res.status === 429) return true;
+  if (res.status !== 403) return false;
+  if (res.headers.get("x-ratelimit-remaining") === "0") return true;
+  let text = "";
+  try { text = await res.clone().text(); } catch { /* ignore */ }
+  return /rate[\s_-]*limit/i.test(text);
 }
 
 async function setStatus(env, state, description) {
@@ -52,6 +62,13 @@ async function alertHook(env, text) {
   } catch (_) { /* never let alerting break a tick */ }
 }
 
+function dispatch(env) {
+  return gh(env, `/repos/${env.REPO}/actions/workflows/${env.WORKFLOW}/dispatches`, {
+    method: "POST",
+    body: JSON.stringify({ ref: env.BRANCH, inputs: { deploy_target: "production" } }),
+  });
+}
+
 export async function tick(env, now = new Date()) {
   const log = [];
   const plan0 = decide(now, []);
@@ -60,8 +77,10 @@ export async function tick(env, now = new Date()) {
 
   const v = await gh(env, `/repos/${env.REPO}/actions/variables/KT_SCHEDULE`);
   if (!v.ok) {
-    log.push(`KT_SCHEDULE read HTTP ${v.status}; not dispatching`);
-    if (v.status === 401 || v.status === 403) {
+    const limited = await isRateLimited(v);
+    const why = limited ? " (rate limited)" : (v.status === 401 || v.status === 403) ? " (token rejected)" : "";
+    log.push(`KT_SCHEDULE read HTTP ${v.status}${why}; not dispatching`);
+    if ((v.status === 401 || v.status === 403) && !limited) {
       log.push(await setStatus(env, "failure", `trigger token rejected (HTTP ${v.status}); refresh not dispatched`));
       await alertHook(env, `KickTip trigger: token rejected (HTTP ${v.status})`);
     }
@@ -77,12 +96,14 @@ export async function tick(env, now = new Date()) {
   if (plan.act === "skip") {
     log.push(`skip: active run(s) ${plan.active.join(",")}`);
   } else {
-    const d = await gh(env, `/repos/${env.REPO}/actions/workflows/${env.WORKFLOW}/dispatches`, {
-      method: "POST",
-      body: JSON.stringify({ ref: env.BRANCH, inputs: { deploy_target: "production" } }),
-    });
-    log.push(`dispatch ${env.BRANCH}: HTTP ${d.status}`);
-    if (d.status !== 204 && [401, 403, 404, 422].includes(d.status)) {
+    let d = await dispatch(env);
+    if (d.status >= 500 && d.status <= 599) {
+      log.push(`dispatch ${env.BRANCH}: HTTP ${d.status}, retrying once`);
+      d = await dispatch(env);
+    }
+    const limited = await isRateLimited(d);
+    log.push(`dispatch ${env.BRANCH}: HTTP ${d.status}${limited ? " (rate limited)" : ""}`);
+    if (d.status !== 204 && !limited && [401, 403, 404, 422].includes(d.status)) {
       // A permanent problem (bad token, wrong repo/workflow): alert now instead of waiting 45 min.
       plan.watchdog = { ok: false, reason: `dispatch rejected HTTP ${d.status}` };
     }

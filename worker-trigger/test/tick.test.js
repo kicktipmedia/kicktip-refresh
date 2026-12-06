@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { tick } from "../src/index.js";
+import { tick, isRateLimited } from "../src/index.js";
 
 const env = { GITHUB_TOKEN: "test-not-a-token", REPO: "kicktipmedia/kicktip-refresh", WORKFLOW: "refresh.yml", BRANCH: "main" };
 let calls, routes;
@@ -10,10 +10,23 @@ beforeEach(() => {
   globalThis.fetch = async (url, init = {}) => {
     const method = init.method || "GET";
     const path = url.replace("https://api.github.com", "");
-    calls.push({ method, path, body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers?.Authorization });
+    const headers = init.headers || {};
+    calls.push({
+      method, path,
+      body: init.body ? JSON.parse(init.body) : undefined,
+      auth: headers.Authorization,
+      ua: headers["User-Agent"],
+    });
     const key = `${method} ${path.split("?")[0]}`;
-    const [status, body] = routes[key] || [404, {}];
-    return new Response(status === 204 ? null : JSON.stringify(body), { status });
+    let spec = routes[key] || [404, {}];
+    if (Array.isArray(spec[0])) {
+      spec = spec.length > 1 ? spec.shift() : spec[0];
+    }
+    const [status, body, hdrs] = spec;
+    return new Response(status === 204 ? null : JSON.stringify(body ?? {}), {
+      status,
+      headers: hdrs || {},
+    });
   };
 });
 const base = (runs, kt = "on") => {
@@ -24,6 +37,7 @@ const base = (runs, kt = "on") => {
   routes["POST /repos/kicktipmedia/kicktip-refresh/statuses/e1319328abcdef"] = [201, {}];
 };
 const NOW = new Date("2026-12-06T02:07:00Z");
+const recent = [{ id: 1, status: "completed", created_at: "2026-12-06T01:37:00Z", run_started_at: "2026-12-06T01:37:00Z" }];
 
 test("outside window: zero network calls", async () => {
   base([]);
@@ -33,7 +47,7 @@ test("outside window: zero network calls", async () => {
 });
 
 test("dispatches main with deploy_target=production, posts success status", async () => {
-  base([{ id: 1, status: "completed", created_at: "2026-12-06T01:37:00Z", run_started_at: "2026-12-06T01:37:00Z" }]);
+  base(recent);
   const r = await tick(env, NOW);
   assert.equal(r.act, "dispatch");
   const d = calls.find((c) => c.path.endsWith("/dispatches"));
@@ -58,6 +72,25 @@ test("KT_SCHEDULE off pauses (no dispatch, no status)", async () => {
   assert.equal(calls.filter((c) => c.method === "POST").length, 0);
 });
 
+test("garbage KT_SCHEDULE values must not dispatch", async () => {
+  for (const kt of ["ON", " on", "on\n", "on ", "banana", "", "true", "1", "On"]) {
+    calls = [];
+    base(recent, kt);
+    const r = await tick(env, NOW);
+    assert.equal(r.act, "paused", kt);
+    assert.equal(calls.some((c) => c.path.endsWith("/dispatches") || c.path.includes("/runs")), false, kt);
+  }
+});
+
+test("every GitHub call sends User-Agent kicktip-refresh-trigger", async () => {
+  base(recent);
+  await tick(env, NOW);
+  assert.ok(calls.length > 0);
+  for (const c of calls) {
+    assert.equal(c.ua, "kicktip-refresh-trigger", `${c.method} ${c.path}`);
+  }
+});
+
 test("watchdog failure status after a 3h gap, still dispatches", async () => {
   base([{ id: 1, status: "completed", created_at: "2026-12-05T22:53:28Z", run_started_at: "2026-12-05T22:53:28Z" }]);
   const r = await tick(env, NOW);
@@ -74,20 +107,93 @@ test("rejected token: failure status, no dispatch", async () => {
   assert.equal(r.act, "error");
   assert.equal(calls.some((c) => c.path.endsWith("/dispatches")), false);
   assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "failure");
+  assert.match(r.log.join("|"), /token rejected/);
+});
+
+test("rate-limit 403 on KT_SCHEDULE is not a token rejection", async () => {
+  base(recent);
+  routes["GET /repos/kicktipmedia/kicktip-refresh/actions/variables/KT_SCHEDULE"] = [
+    403, { message: "API rate limit exceeded" }, { "x-ratelimit-remaining": "0" },
+  ];
+  const r = await tick(env, NOW);
+  assert.equal(r.act, "error");
+  assert.match(r.log.join("|"), /rate limited/);
+  assert.doesNotMatch(r.log.join("|"), /token rejected/);
+  assert.equal(calls.some((c) => c.path.endsWith("/dispatches") || c.path.includes("/statuses/")), false);
+});
+
+test("rate-limit 403 by message only, no remaining header", async () => {
+  base(recent);
+  routes["GET /repos/kicktipmedia/kicktip-refresh/actions/variables/KT_SCHEDULE"] = [
+    403, { message: "You have exceeded a secondary rate limit" },
+  ];
+  const r = await tick(env, NOW);
+  assert.equal(r.act, "error");
+  assert.match(r.log.join("|"), /rate limited/);
+  assert.doesNotMatch(r.log.join("|"), /token rejected/);
+  assert.equal(calls.some((c) => c.path.includes("/statuses/")), false);
+});
+
+test("permission 403 is still a token rejection", async () => {
+  base(recent);
+  routes["GET /repos/kicktipmedia/kicktip-refresh/actions/variables/KT_SCHEDULE"] = [
+    403, { message: "Resource not accessible by personal access token" }, { "x-ratelimit-remaining": "4999" },
+  ];
+  const r = await tick(env, NOW);
+  assert.equal(r.act, "error");
+  assert.match(r.log.join("|"), /token rejected/);
+  assert.doesNotMatch(r.log.join("|"), /rate limited/);
+  assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "failure");
+});
+
+test("isRateLimited: remaining 0 or a rate-limit message, not a bare 403", async () => {
+  const r0 = new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } });
+  const rMsg = new Response(JSON.stringify({ message: "API rate limit exceeded for user" }), { status: 403 });
+  const r429 = new Response("slow down", { status: 429 });
+  const rPerm = new Response(JSON.stringify({ message: "Resource not accessible by personal access token" }), {
+    status: 403, headers: { "x-ratelimit-remaining": "12" },
+  });
+  const r401 = new Response("{}", { status: 401, headers: { "x-ratelimit-remaining": "0" } });
+  assert.equal(await isRateLimited(r0), true);
+  assert.equal(await isRateLimited(rMsg), true);
+  assert.equal(await isRateLimited(r429), true);
+  assert.equal(await isRateLimited(rPerm), false);
+  assert.equal(await isRateLimited(r401), false);
 });
 
 test("dispatch 403 flips watchdog to failure immediately", async () => {
-  base([{ id: 1, status: "completed", created_at: "2026-12-06T01:37:00Z", run_started_at: "2026-12-06T01:37:00Z" }]);
+  base(recent);
   routes["POST /repos/kicktipmedia/kicktip-refresh/actions/workflows/refresh.yml/dispatches"] = [403, {}];
   await tick(env, NOW);
   assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "failure");
 });
 
-test("dispatch 502 is a blip: logged, status stays success", async () => {
-  base([{ id: 1, status: "completed", created_at: "2026-12-06T01:37:00Z", run_started_at: "2026-12-06T01:37:00Z" }]);
+test("dispatch rate-limit 403 is a blip, not a token rejection", async () => {
+  base(recent);
+  routes["POST /repos/kicktipmedia/kicktip-refresh/actions/workflows/refresh.yml/dispatches"] = [
+    403, { message: "API rate limit exceeded" }, { "x-ratelimit-remaining": "0" },
+  ];
+  const r = await tick(env, NOW);
+  assert.match(r.log.join("|"), /rate limited/);
+  assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "success");
+});
+
+test("dispatch 502 then 204 succeeds on one retry", async () => {
+  base(recent);
+  routes["POST /repos/kicktipmedia/kicktip-refresh/actions/workflows/refresh.yml/dispatches"] = [[502, {}], [204, null]];
+  const r = await tick(env, NOW);
+  assert.match(r.log.join("|"), /HTTP 502, retrying once/);
+  assert.match(r.log.join("|"), /HTTP 204/);
+  assert.equal(calls.filter((c) => c.path.endsWith("/dispatches")).length, 2);
+  assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "success");
+});
+
+test("dispatch 502 twice is a blip: one retry, status stays success", async () => {
+  base(recent);
   routes["POST /repos/kicktipmedia/kicktip-refresh/actions/workflows/refresh.yml/dispatches"] = [502, {}];
   const r = await tick(env, NOW);
-  assert.match(r.log.join("|"), /HTTP 502/);
+  assert.match(r.log.join("|"), /HTTP 502, retrying once/);
+  assert.equal(calls.filter((c) => c.path.endsWith("/dispatches")).length, 2);
   assert.equal(calls.find((c) => c.path.includes("/statuses/")).body.state, "success");
 });
 

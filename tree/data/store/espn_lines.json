@@ -1,30 +1,14 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796511246,
+ "pulled_epoch": 1796522634,
  "lines": [
-  {
-   "id": "401869534",
-   "home": "Indiana Hoosiers",
-   "away": "UCLA Bruins",
-   "kickoff": "2026-12-06T01:00Z",
-   "s": -14.0,
-   "t": 1796511246
-  },
-  {
-   "id": "401869532",
-   "home": "UTSA Roadrunners",
-   "away": "North Texas Mean Green",
-   "kickoff": "2026-12-06T01:00Z",
-   "s": -4.5,
-   "t": 1796511246
-  },
   {
    "id": "401862844",
    "home": "Army Black Knights",
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796511254
+   "t": 1796522641
   }
  ]
 }

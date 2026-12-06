@@ -1,0 +1,25 @@
+# KickTip refresh trigger (Cloudflare Worker, Free plan). Deploy only after KT QA 2 + MSM QA PASS.
+name = "kicktip-refresh-trigger"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+account_id = "2b5bfb9838968d7cde32f13967e882e0"
+# No HTTP surface: cron only.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# ONE cron trigger (Free plan allows 5 per account). UTC, Saturday and Sunday at :07 and :37.
+# The MT game window (Sat 9:00 AM to Sun 1:10 AM, DST-proof) is enforced in src/logic.js;
+# ticks outside it return immediately.
+crons = ["7,37 * * * SAT,SUN"]
+
+[vars]
+REPO = "kicktipmedia/kicktip-refresh"
+WORKFLOW = "refresh.yml"
+BRANCH = "main"
+# Secret (not here): GITHUB_TOKEN  -> wrangler secret put GITHUB_TOKEN
+# Fine-grained PAT: Contents R, Actions RW, Variables R, Commit statuses RW, Metadata R.
+# Full spec is in README.md. Optional secret: ALERT_WEBHOOK_URL -> off unless set
+
+[observability]
+enabled = true

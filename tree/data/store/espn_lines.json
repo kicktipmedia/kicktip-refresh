@@ -1,6 +1,6 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796522634,
+ "pulled_epoch": 1796535122,
  "lines": [
   {
    "id": "401862844",
@@ -8,7 +8,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796522641
+   "t": 1796535129
   }
  ]
 }

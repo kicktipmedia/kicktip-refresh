@@ -29,9 +29,14 @@ on:
         type: string
         default: ""
   schedule:
-    # UTC. Saturday game window (about 10 AM to 1 AM MT): every 30 min. A full run is ~65 min; concurrency runs one at a time and queues the rest (queue: max), so a newer tick does not cancel a pending one. Saturday cadence is back-to-back full runs.
-    - cron: "*/30 16-23 * * 6"
-    - cron: "*/30 0-7 * * 0"
+    # UTC. Saturday game window (about 9 AM to 1 AM MT in winter, 10 AM to 1:30 AM in summer): every 30 min, on :19/:49 so the
+    # ticks miss GitHub's crowded :00/:30 slots. GitHub drops many scheduled events on busy hours (Dec 5: no tick fired
+    # 4:00 to 6:30 PM MT), so the primary Saturday trigger is the Cloudflare Worker in worker-trigger/ (workflow_dispatch on
+    # main at :07/:37 inside the MT window, skips when a run is queued or running). These crons stay as the backup.
+    # A full run takes about 5 to 7 min (11 min worst seen); a no-change run exits at the gate in under a minute.
+    # concurrency runs one at a time and queues the rest (queue: max), so a newer tick does not cancel a pending one.
+    - cron: "19,49 16-23 * * 6"
+    - cron: "19,49 0-7 * * 0"
     # rest of the week: hourly
     - cron: "7 8-23 * * 0"
     - cron: "7 * * * 1-5"

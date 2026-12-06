@@ -69,6 +69,7 @@ No cron is installed. See the recommendation in the latest report. When the go c
 (the lock makes overlaps harmless, and runs without a change cost about 3 s).
 
 ## GitHub Actions (kicktipmedia/kicktip-refresh, private)
+- Saturday trigger: Cloudflare Worker `kicktip-refresh-trigger` (`worker-trigger/`, see its README). It dispatches `refresh` on main at :07/:37 in the MT game window, skips when a run is active, and sets commit status `kt-trigger/watchdog` (failure = no run started in 45 min). The workflow crons (:19/:49 Saturday) are the backup.
 - Workflow `.github/workflows/refresh.yml`. Scheduled runs only fire when repo variable `KT_SCHEDULE=on`
   (`gh variable set KT_SCHEDULE --body off` pauses them; manual runs always work: `gh workflow run refresh.yml -f deploy_target=preview|production|none [-f force=true]`).
 - Base lives in release `base` (kicktip-site.zip = current live zip, s0-site.tar.gz = pipeline site it was built from). `tools/fetch_base.sh` checks the zip sha against `state.json`.

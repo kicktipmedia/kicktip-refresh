@@ -1,22 +1,62 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796629716,
+ "pulled_epoch": 1796679770,
  "lines": [
   {
    "id": "401862844",
    "home": "Army Black Knights",
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
-   "s": -1.5,
-   "t": 1796629722
+   "s": 1.5,
+   "t": 1796679776
+  },
+  {
+   "id": "401874403",
+   "home": "Tulsa Golden Hurricane",
+   "away": "Kennesaw State Owls",
+   "kickoff": "2026-12-15T22:30Z",
+   "s": -7.0,
+   "t": 1796679780
+  },
+  {
+   "id": "401874404",
+   "home": "North Texas Mean Green",
+   "away": "Buffalo Bulls",
+   "kickoff": "2026-12-16T02:00Z",
+   "s": -11.5,
+   "t": 1796679780
+  },
+  {
+   "id": "401932016",
+   "home": "Fresno State Bulldogs",
+   "away": "South Alabama Jaguars",
+   "kickoff": "2026-12-17T00:30Z",
+   "s": -6.0,
+   "t": 1796679781
+  },
+  {
+   "id": "401874405",
+   "home": "Florida Atlantic Owls",
+   "away": "UConn Huskies",
+   "kickoff": "2026-12-18T16:00Z",
+   "s": 3.0,
+   "t": 1796679783
+  },
+  {
+   "id": "401874406",
+   "home": "Alabama Crimson Tide",
+   "away": "Cincinnati Bearcats",
+   "kickoff": "2026-12-18T19:30Z",
+   "s": -11.5,
+   "t": 1796679783
   },
   {
    "id": "401874295",
    "home": "BYU Cougars",
    "away": "Indiana Hoosiers",
    "kickoff": "2026-12-19T01:00Z",
-   "s": 1.5,
-   "t": 1796629730
+   "s": -1.5,
+   "t": 1796679783
   },
   {
    "id": "401874296",
@@ -24,7 +64,7 @@
    "away": "Iowa Hawkeyes",
    "kickoff": "2026-12-19T17:00Z",
    "s": -4.0,
-   "t": 1796629732
+   "t": 1796679784
   },
   {
    "id": "401874297",
@@ -32,7 +72,7 @@
    "away": "Boise State Broncos",
    "kickoff": "2026-12-19T20:30Z",
    "s": -20.5,
-   "t": 1796629732
+   "t": 1796679784
   },
   {
    "id": "401874298",
@@ -40,7 +80,7 @@
    "away": "Texas Tech Red Raiders",
    "kickoff": "2026-12-20T00:30Z",
    "s": -6.5,
-   "t": 1796629732
+   "t": 1796679784
   }
  ]
 }

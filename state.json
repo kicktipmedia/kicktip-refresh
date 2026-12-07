@@ -1,17 +1,17 @@
 {
- "live_id": "a7ddabab-5d8c-4ada-89bc-2dc021f8b7ad",
- "live_sha": "e8b02691b781315b38598be279cb2f6ec528610318bc51703acbf731389510ec",
+ "live_id": "5c0ea3f4-1a87-4dfd-a5f7-89d36da7eb66",
+ "live_sha": "d0dfae4323484a0bb1db21c0280d36cb5b8a487755637775571f26b9ed9f2228",
  "zip_path": "base/kicktip-site.zip",
- "as_of": "2026-12-07 00:49 MT",
+ "as_of": "2026-12-07 14:43 MT",
  "s0_pipeline_site": "base/s0/site",
  "pipeline_tree": "tree",
- "rollback_id": "a4b466bf-56ad-4a14-8ef2-91e18c2e87a9",
+ "rollback_id": "a7ddabab-5d8c-4ada-89bc-2dc021f8b7ad",
  "results_fp": "bd5f768a0d546e92",
  "completed": 901,
  "base_release_tag": "base",
  "note": "base/kicktip-site.zip and base/s0/site come from the GitHub release 'base' (assets kicktip-site.zip, s0-site.tar.gz); sha checked against live_sha",
- "recorded_at": "2026-12-07T07:52:25+00:00",
+ "recorded_at": "2026-12-07T21:46:26+00:00",
  "s0_asset": "s0-site.tar.gz",
- "lines_fp": "93aaa2dcd14ea5bb",
- "lines_epoch": 1796629716
+ "lines_fp": "39198bceb1bc3f87",
+ "lines_epoch": 1796679770
 }

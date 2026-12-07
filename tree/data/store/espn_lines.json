@@ -1,6 +1,6 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796598785,
+ "pulled_epoch": 1796629716,
  "lines": [
   {
    "id": "401862844",
@@ -8,7 +8,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": -1.5,
-   "t": 1796598792
+   "t": 1796629722
   },
   {
    "id": "401874295",
@@ -16,15 +16,15 @@
    "away": "Indiana Hoosiers",
    "kickoff": "2026-12-19T01:00Z",
    "s": 1.5,
-   "t": 1796598799
+   "t": 1796629730
   },
   {
    "id": "401874296",
    "home": "Tennessee Volunteers",
    "away": "Iowa Hawkeyes",
    "kickoff": "2026-12-19T17:00Z",
-   "s": -6.0,
-   "t": 1796598800
+   "s": -4.0,
+   "t": 1796629732
   },
   {
    "id": "401874297",
@@ -32,7 +32,7 @@
    "away": "Boise State Broncos",
    "kickoff": "2026-12-19T20:30Z",
    "s": -20.5,
-   "t": 1796598800
+   "t": 1796629732
   },
   {
    "id": "401874298",
@@ -40,7 +40,7 @@
    "away": "Texas Tech Red Raiders",
    "kickoff": "2026-12-20T00:30Z",
    "s": -6.5,
-   "t": 1796598800
+   "t": 1796629732
   }
  ]
 }

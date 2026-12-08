@@ -1,6 +1,6 @@
 {
  "note": "ESPN public scoreboard pull; numbers only",
- "pulled_epoch": 1796679770,
+ "pulled_epoch": 1796715154,
  "lines": [
   {
    "id": "401862844",
@@ -8,7 +8,7 @@
    "away": "Navy Midshipmen",
    "kickoff": "2026-12-12T20:00Z",
    "s": 1.5,
-   "t": 1796679776
+   "t": 1796715159
   },
   {
    "id": "401874403",
@@ -16,7 +16,7 @@
    "away": "Kennesaw State Owls",
    "kickoff": "2026-12-15T22:30Z",
    "s": -7.0,
-   "t": 1796679780
+   "t": 1796715163
   },
   {
    "id": "401874404",
@@ -24,7 +24,7 @@
    "away": "Buffalo Bulls",
    "kickoff": "2026-12-16T02:00Z",
    "s": -11.5,
-   "t": 1796679780
+   "t": 1796715163
   },
   {
    "id": "401932016",
@@ -32,7 +32,7 @@
    "away": "South Alabama Jaguars",
    "kickoff": "2026-12-17T00:30Z",
    "s": -6.0,
-   "t": 1796679781
+   "t": 1796715164
   },
   {
    "id": "401874405",
@@ -40,15 +40,15 @@
    "away": "UConn Huskies",
    "kickoff": "2026-12-18T16:00Z",
    "s": 3.0,
-   "t": 1796679783
+   "t": 1796715167
   },
   {
    "id": "401874406",
    "home": "Alabama Crimson Tide",
    "away": "Cincinnati Bearcats",
    "kickoff": "2026-12-18T19:30Z",
-   "s": -11.5,
-   "t": 1796679783
+   "s": -13.5,
+   "t": 1796715167
   },
   {
    "id": "401874295",
@@ -56,7 +56,7 @@
    "away": "Indiana Hoosiers",
    "kickoff": "2026-12-19T01:00Z",
    "s": -1.5,
-   "t": 1796679783
+   "t": 1796715167
   },
   {
    "id": "401874296",
@@ -64,7 +64,7 @@
    "away": "Iowa Hawkeyes",
    "kickoff": "2026-12-19T17:00Z",
    "s": -4.0,
-   "t": 1796679784
+   "t": 1796715168
   },
   {
    "id": "401874297",
@@ -72,7 +72,7 @@
    "away": "Boise State Broncos",
    "kickoff": "2026-12-19T20:30Z",
    "s": -20.5,
-   "t": 1796679784
+   "t": 1796715168
   },
   {
    "id": "401874298",
@@ -80,7 +80,23 @@
    "away": "Texas Tech Red Raiders",
    "kickoff": "2026-12-20T00:30Z",
    "s": -6.5,
-   "t": 1796679784
+   "t": 1796715168
+  },
+  {
+   "id": "401874407",
+   "home": "Middle Tennessee Blue Raiders",
+   "away": "App State Mountaineers",
+   "kickoff": "2026-12-21T16:00Z",
+   "s": 3.5,
+   "t": 1796715170
+  },
+  {
+   "id": "401874408",
+   "home": "Texas State Bobcats",
+   "away": "Western Michigan Broncos",
+   "kickoff": "2026-12-21T19:30Z",
+   "s": -10.0,
+   "t": 1796715170
   }
  ]
 }
